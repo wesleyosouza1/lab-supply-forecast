@@ -1,0 +1,7 @@
+model,wmape_%,bias_%,stockout_%_series_months,unmet_demand_%,average_stock_%_demand
+last_month,35.7,-0.4,47.3,16.7,18.1
+moving_average_3m,30.9,-0.7,47.9,15.8,15.1
+xgb_fixed,28.4,-1.0,50.8,14.7,13.7
+xgb_old,32.4,2.2,46.2,15.0,17.4
+xgb_old_with_new_features,32.6,2.2,45.7,15.1,17.4
+xgb_old_leaky_validation,32.6,3.5,45.9,14.3,18.2

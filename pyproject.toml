@@ -1,0 +1,20 @@
+[project]
+name = "supplies"
+version = "1.0.0"
+description = "Monthly demand forecasting for laboratory supplies"
+authors = [{ name = "Wesley Oliveira de Souza" }]
+requires-python = ">=3.11"
+dependencies = ["numpy", "polars>=1.37", "workalendar>=17", "xgboost>=3.0", "scikit-learn"]
+
+[project.optional-dependencies]
+dev = ["pytest", "matplotlib", "ipykernel", "nbclient", "nbformat"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

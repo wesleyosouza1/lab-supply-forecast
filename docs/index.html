@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab supply forecast map</title>
+<meta name="claude:search" content="Interactive code map of a demand forecasting project for laboratory supplies. Shows each file as a collection tube linked to the files it uses, with search, a guided tour and function details. Architecture diagram, codebase map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131f);--ink:light-dark(#211a2e,#f1edf7);--sub:light-dark(#625b70,#aaa2b8);
+--line:light-dark(#d9d4e2,#3b3448);--card:light-dark(#fff,#211b2c);--field:light-dark(#f3f0f8,#1d1827);--wire:light-dark(#aca3bd,#5d546e);
+--core:light-dark(#6b3fa0,#a57be0);--test:light-dark(#2f7fc4,#5aa9ea);--notebook:light-dark(#d99a00,#f0b72f);--output:light-dark(#c8394a,#ee6675);--library:light-dark(#8b8598,#8b8598)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}button,input{font:inherit;color:inherit}a{color:var(--core)}
+:focus-visible{outline:3px solid var(--core);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:12px 32px;align-items:end;padding:28px max(3vw,16px) 20px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+header p{margin-top:8px;color:var(--sub);max-width:62ch}
+#search{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+@media(max-width:700px){header{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+  <div><h1>Lab supply forecast</h1><p>Forecasts how many tubes, bottles and kits each lab will use in a month. Each card is a file in the project; the lines show what uses what.</p></div>
+  <input id="search" type="search" placeholder="Search files or functions" aria-label="Search files or functions">
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);border-top:1px solid var(--line)}
+#map{position:relative;background:var(--field);padding:36px max(3vw,16px);display:flex;gap:clamp(36px,6vw,96px);align-items:center;min-height:560px}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map path{fill:none;stroke:var(--wire);stroke-width:1.5;transition:opacity .15s}
+.col{flex:1;display:flex;flex-direction:column;gap:22px;position:relative}
+.node{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-height:64px;padding:0 0 12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px 6px 16px 16px;cursor:pointer;overflow:hidden;transition:opacity .15s}
+.node i{display:block;flex:none;height:12px;margin-bottom:10px;background:var(--c)}
+.node b,.node span{display:block;padding:0 12px;overflow-wrap:anywhere}
+.node b{font-weight:600;line-height:1.25}.node span{color:var(--sub);font-size:13px;margin-top:2px}
+.node:hover{border-color:var(--c)}.node[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.focus .node:not(.on),.focus path:not(.on){opacity:.22}
+.focus path.on{stroke:var(--ink);stroke-width:2}
+#panel{padding:24px;border-left:1px solid var(--line);font-size:15px}
+#panel h2{font-size:24px;line-height:1.15;margin-bottom:4px}#panel h3{font-size:15px;margin:20px 0 6px}
+#panel p{margin-top:8px}.sub{color:var(--sub);font-size:14px;overflow-wrap:anywhere}
+#panel ul{list-style:none;padding:0}#panel li{padding:8px 0;border-top:1px solid var(--line)}#panel li:first-child{border:0}
+code{font:500 14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.chips{padding:6px 12px;margin:0 6px 6px 0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}.chips:hover{border-color:var(--ink)}
+#tour{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+#tour button,#start{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600}
+#tour .p,#start{background:var(--core);border-color:var(--core);color:light-dark(#fff,#17131f)}#start{margin-top:16px}
+@media(min-width:1001px){main{height:max(700px,calc(100vh - 148px))}#panel{overflow-y:auto}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#panel{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:700px){#map{flex-direction:column;align-items:stretch;gap:44px;padding-block:24px;min-height:0}.col{flex-direction:row;flex-wrap:wrap;gap:12px}.node{flex:1 1 130px;width:auto}}
+</style>
+<main>
+  <section id="map" aria-label="File map"></section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<script>
+{
+const D = {"nodes": [{"id": "backtest", "kind": "core", "title": "Backtest", "text": "For each of the last 12 months: erases what came later, recomputes the features, trains the model and forecasts.", "path": "src/supplies/backtest.py", "lines": 121, "functions": [{"name": "train_and_forecast", "args": ["train", "test"], "doc": "Forecast the ratio of demand to the series' recent level, then convert back to units.", "line": 27}, {"name": "_old_model", "args": ["features", "month"], "doc": "", "line": 47}, {"name": "run", "args": ["df", "months", "horizon", "include_old"], "doc": "", "line": 60}, {"name": "summarize", "args": ["forecasts", "margin"], "doc": "", "line": 95}, {"name": "main", "args": [], "doc": "", "line": 104}], "libraries": ["numpy", "polars", "xgboost"], "layer": 1}, {"id": "data", "kind": "core", "title": "Synthetic data", "text": "Generates fictional monthly usage for each lab and item: seasonality, growth, level changes and months with no record.", "path": "src/supplies/data.py", "lines": 58, "functions": [{"name": "generate_data", "args": ["n_labs", "n_months", "start", "seed"], "doc": "One row per month, lab and item: month, lab_id, item_id, state, sales_rep, demand.", "line": 15}], "libraries": ["numpy", "polars"], "layer": 0}, {"id": "features", "kind": "core", "title": "Features", "text": "Turns history into signals for the model. Core rule: the month being forecast only sees earlier months.", "path": "src/supplies/features.py", "lines": 121, "functions": [{"name": "_monthly_grid", "args": ["df", "keys", "date_column", "value_column"], "doc": "Sum by group and month, with every month present and in order.", "line": 17}, {"name": "lag_features", "args": ["df", "date_column", "group_columns", "value_column", "lags"], "doc": "Calendar-month lags that do not depend on the order of the input rows.", "line": 36}, {"name": "seasonal_features", "args": ["df", "prefix", "date_column", "value_column", "group_columns", "period", "horizon"], "doc": "Level, seasonality and recent deviation of a group, computed from the past only.", "line": 53}, {"name": "_count_days", "args": ["state", "year", "month"], "doc": "", "line": 93}, {"name": "calendar_features", "args": ["df", "date_column", "state_column"], "doc": "Working days and holidays by state. The calendar is known in advance, so nothing leaks.", "line": 99}, {"name": "build_features", "args": ["df", "horizon"], "doc": "All model features. There is no fill_null(-1): XGBoost handles nulls.", "line": 113}], "libraries": ["polars", "workalendar"], "layer": 0}, {"id": "legacy", "kind": "core", "title": "Leaky version", "text": "The old features, which used the future. Kept only to measure the effect and prove that the test catches the bug.", "path": "src/supplies/legacy.py", "lines": 35, "functions": [{"name": "leaky_seasonal_features", "args": ["df", "prefix", "group"], "doc": "", "line": 7}, {"name": "build_leaky_features", "args": ["df"], "doc": "", "line": 29}], "libraries": ["polars"], "layer": 0}, {"id": "metrics", "kind": "core", "title": "Metrics and inventory", "text": "Measures the error (WMAPE and bias) and simulates inventory to show shortage and excess.", "path": "src/supplies/metrics.py", "lines": 43, "functions": [{"name": "wmape", "args": ["actual", "forecast"], "doc": "", "line": 6}, {"name": "bias", "args": ["actual", "forecast"], "doc": "Positive: forecast too high. Negative: forecast too low.", "line": 11}, {"name": "simulate_inventory", "args": ["actual", "forecast", "margin"], "doc": "Ending stock and shortage for each month of a series, starting with no stock.", "line": 17}, {"name": "summarize_inventory", "args": ["df", "column", "margin"], "doc": "", "line": 31}], "libraries": ["numpy", "polars"], "layer": 0}, {"id": "test_features", "kind": "test", "title": "Leakage tests", "text": "Change the future and check that no past feature moves. The old version fails this check.", "path": "tests/test_features.py", "lines": 72, "functions": [{"name": "df", "args": [], "doc": "", "line": 17}, {"name": "_change_from", "args": ["df", "month"], "doc": "", "line": 21}, {"name": "_up_to", "args": ["features", "month"], "doc": "", "line": 27}, {"name": "test_changing_the_future_does_not_change_the_features", "args": ["df", "position"], "doc": "", "line": 32}, {"name": "test_horizon_2_does_not_use_the_previous_month", "args": ["df"], "doc": "", "line": 40}, {"name": "test_the_check_catches_the_leak_in_the_old_version", "args": ["df"], "doc": "", "line": 47}, {"name": "test_row_order_does_not_matter", "args": ["df"], "doc": "", "line": 56}, {"name": "test_lag_respects_a_missing_month", "args": [], "doc": "", "line": 61}, {"name": "test_lag_zero_is_rejected", "args": ["df"], "doc": "", "line": 70}], "libraries": ["polars", "pytest"], "layer": 1}, {"id": "test_metrics", "kind": "test", "title": "Metric tests", "text": "Check WMAPE, bias and the inventory simulation on cases worked out by hand.", "path": "tests/test_metrics.py", "lines": 15, "functions": [{"name": "test_wmape_and_bias", "args": [], "doc": "", "line": 6}, {"name": "test_inventory_uses_leftover_stock_and_records_shortage", "args": [], "doc": "", "line": 12}], "libraries": ["pytest"], "layer": 1}, {"id": "01_exploration", "kind": "notebook", "title": "Exploration", "text": "Volume concentration, seasonality by item and how much the past explains.", "path": "notebooks/01_exploration.ipynb", "lines": 55, "functions": [], "libraries": ["matplotlib", "polars"], "layer": 1}, {"id": "02_leakage_and_backtest", "kind": "notebook", "title": "Leakage and results", "text": "Shows the data leak, the fix and how the models compare.", "path": "notebooks/02_leakage_and_backtest.ipynb", "lines": 56, "functions": [{"name": "count_changed_features", "args": ["build"], "doc": "", "line": 21}], "libraries": ["matplotlib", "polars"], "layer": 3}, {"id": "reports", "kind": "output", "title": "Reports", "text": "Forecasts, metrics and charts generated by the backtest and the notebook.", "path": "reports", "lines": 0, "functions": [], "libraries": [], "files": ["error_by_month.png", "forecasts_h1.csv", "forecasts_h2.csv", "metrics_h1.csv", "metrics_h2.csv", "shortage_vs_stock.png"], "layer": 2}, {"id": "workalendar", "kind": "library", "title": "Workalendar", "text": "Library of holidays and working days by state.", "path": "", "lines": 0, "functions": [], "libraries": [], "layer": 0}, {"id": "xgboost", "kind": "library", "title": "XGBoost", "text": "The library behind the forecasting model.", "path": "", "lines": 0, "functions": [], "libraries": [], "layer": 0}], "links": [["data", "backtest"], ["features", "backtest"], ["legacy", "backtest"], ["metrics", "backtest"], ["xgboost", "backtest"], ["workalendar", "features"], ["data", "test_features"], ["features", "test_features"], ["legacy", "test_features"], ["metrics", "test_metrics"], ["data", "01_exploration"], ["features", "01_exploration"], ["backtest", "02_leakage_and_backtest"], ["data", "02_leakage_and_backtest"], ["features", "02_leakage_and_backtest"], ["legacy", "02_leakage_and_backtest"], ["metrics", "02_leakage_and_backtest"], ["reports", "02_leakage_and_backtest"], ["backtest", "reports"]], "tour": [{"id": "data", "title": "It starts with usage", "text": "How much of each item each lab used, month by month. The data here is synthetic."}, {"id": "features", "title": "The past becomes a signal", "text": "Lags, level, seasonality and calendar, always from months before the one being forecast."}, {"id": "test_features", "title": "Proof that nothing leaks", "text": "The test changes the future. If a past feature moves too, it fails."}, {"id": "backtest", "title": "Tested the way it would be used", "text": "Month by month, training only on what was already known. XGBoost corrects each series' recent average."}, {"id": "metrics", "title": "Error is not enough", "text": "The inventory simulation shows how much would run short and how much would be left over."}, {"id": "02_leakage_and_backtest", "title": "The result", "text": "The notebook compares the model with the moving average and with the old version."}], "github": "https://github.com/wesleyosouza1/lab-supply-forecast/blob/main/"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const node = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const KIND = {core: "Core code", test: "Test", notebook: "Notebook", output: "Output", library: "External library"};
+const map = $("#map"), panel = $("#panel"), search = $("#search");
+let current = null, step = -1;
+
+const columns = [];
+D.nodes.forEach(n => (columns[n.layer] ??= []).push(n));
+map.innerHTML = "<svg aria-hidden='true'></svg>" + columns.map(c => `<div class="col">${c.map(n =>
+  `<button class="node" id="node-${n.id}" data-id="${n.id}" aria-pressed="false" style="--c:var(--${n.kind})"><i></i><b>${esc(n.title)}</b><span>${
+    esc(n.path ? n.path.split("/").pop() : KIND[n.kind])}</span></button>`).join("")}</div>`).join("");
+
+const svg = $("#map svg");
+function draw() {
+  const o = map.getBoundingClientRect(), vertical = matchMedia("(max-width:700px)").matches;
+  svg.innerHTML = D.links.map(([a, b]) => {
+    const p = $("#node-" + a).getBoundingClientRect(), q = $("#node-" + b).getBoundingClientRect();
+    // Each line leaves and arrives at its own point, so lines do not overlap.
+    const leaving = D.links.filter(l => l[0] === a), arriving = D.links.filter(l => l[1] === b);
+    const f = (leaving.findIndex(l => l[1] === b) + 1) / (leaving.length + 1), g = (arriving.findIndex(l => l[0] === a) + 1) / (arriving.length + 1);
+    let d;
+    if (vertical) {
+      const x1 = p.left - o.left + p.width * f, y1 = p.bottom - o.top, x2 = q.left - o.left + q.width * g, y2 = q.top - o.top, m = (y2 - y1) / 2;
+      d = `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`;
+    } else if (node[a].layer === node[b].layer) {
+      const x1 = p.right - o.left, y1 = p.top - o.top + p.height * f, y2 = q.top - o.top + q.height * .5;
+      d = `M${x1} ${y1}C${x1 + 34} ${y1} ${x1 + 34} ${y2} ${x1} ${y2}`;
+    } else {
+      const x1 = p.right - o.left, y1 = p.top - o.top + p.height * f, x2 = q.left - o.left, y2 = q.top - o.top + q.height * g, m = (x2 - x1) / 2;
+      d = `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`;
+    }
+    return `<path data-a="${a}" data-b="${b}" d="${d}"/>`;
+  }).join("");
+  highlight();
+}
+function highlight(ids) {
+  const selected = current, visible = new Set(ids || (selected ? [selected] : []));
+  if (!ids && selected) D.links.forEach(([a, b]) => { if (a === selected) visible.add(b); if (b === selected) visible.add(a); });
+  map.classList.toggle("focus", !!ids || !!selected);
+  map.querySelectorAll(".node").forEach(e => { e.classList.toggle("on", visible.has(e.dataset.id)); e.setAttribute("aria-pressed", e.dataset.id === selected); });
+  svg.querySelectorAll("path").forEach(e => e.classList.toggle("on", !ids && (e.dataset.a === selected || e.dataset.b === selected)));
+}
+const chips = ids => ids.map(i => `<button class="chips" data-id="${i}">${esc(node[i].title)}</button>`).join("");
+function home() {
+  current = null; step = -1; highlight();
+  panel.innerHTML = `<h2>Start here</h2><p>A ${D.tour.length}-step tour follows the data all the way to the result. Or click any card.</p>
+    <button id="start">Take the tour</button><h3>What the colors mean</h3><ul>${Object.entries(KIND).map(([k, t]) =>
+    `<li><span style="display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:10px;background:var(--${k})"></span>${t}</li>`).join("")}</ul>`;
+  $("#start").onclick = () => goTo(0);
+}
+function openNode(id, extra = "") {
+  current = id; panel.scrollTop = 0; const n = node[id];
+  const uses = D.links.filter(l => l[1] === id).map(l => l[0]), usedBy = D.links.filter(l => l[0] === id).map(l => l[1]);
+  const link = (l, t) => `<a href="${esc(D.github + n.path + l)}" target="_blank" rel="noopener">${t}</a>`;
+  panel.innerHTML = extra + `<h2>${esc(n.title)}</h2><p class="sub">${esc(n.path || KIND[n.kind])}${n.lines ? `, ${n.lines} lines of code` : ""}</p><p>${esc(n.text)}</p>` +
+    (n.path && n.kind !== "output" ? `<p>${link("", "Open on GitHub")}</p>` : "") +
+    (uses.length ? `<h3>Uses</h3>${chips(uses)}` : "") + (usedBy.length ? `<h3>Used by</h3>${chips(usedBy)}` : "") +
+    (n.functions.length ? `<h3>Functions</h3><ul>${n.functions.map(f => `<li><code>${esc(f.name)}(${esc(f.args.join(", "))})</code>${f.doc ? `<div class="sub">${esc(f.doc)}</div>` : ""}</li>`).join("")}</ul>` : "") +
+    (n.files ? `<h3>Files</h3><ul>${n.files.map(a => `<li><code>${esc(a)}</code></li>`).join("")}</ul>` : "") +
+    (n.libraries.length ? `<h3>Libraries</h3><p class="sub">${esc(n.libraries.join(", "))}</p>` : "");
+  highlight();
+}
+function goTo(i) {
+  if (i < 0 || i >= D.tour.length) return home();
+  step = i; const p = D.tour[i], last = i === D.tour.length - 1;
+  openNode(p.id, `<div style="padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)"><p class="sub" style="margin:0">Step ${i + 1} of ${D.tour.length}</p>
+    <h2>${esc(p.title)}</h2><p>${esc(p.text)}</p><div id="tour">${i ? '<button id="back">Back</button>' : ""}<button class="p" id="next">${last ? "Finish" : "Next"}</button>${last ? "" : '<button id="exit">Exit</button>'}</div></div>`);
+  $("#next").onclick = () => goTo(i + 1); if ($("#back")) $("#back").onclick = () => goTo(i - 1); if ($("#exit")) $("#exit").onclick = home;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  search.value = ""; if (b.classList.contains("node") && b.dataset.id === current) home(); else openNode(b.dataset.id);
+  if (matchMedia("(max-width:1000px)").matches && current) panel.scrollIntoView({behavior: "smooth", block: "nearest"});
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { search.value = ""; home(); } });
+const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+search.oninput = () => {
+  const q = normalize(search.value.trim()); if (!q) return home();
+  current = null;
+  const found = D.nodes.map(n => ({n, f: n.functions.filter(f => normalize(f.name).includes(q))}))
+    .filter(({n, f}) => f.length || normalize(n.title + " " + n.path + " " + n.text).includes(q));
+  highlight(found.map(a => a.n.id));
+  panel.innerHTML = `<h2>${found.length ? "Results" : "Nothing found"}</h2>` + (found.length ? `<ul>${found.map(({n, f}) =>
+    `<li><button class="chips" data-id="${n.id}">${esc(n.title)}</button><div class="sub">${esc(f.length ? f.map(x => x.name).join(", ") : n.path)}</div></li>`).join("")}</ul>`
+    : `<p>Try part of a name, such as "features" or "inventory".</p>`);
+};
+home();
+const ro = new ResizeObserver(draw); ro.observe(map);
+document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>
